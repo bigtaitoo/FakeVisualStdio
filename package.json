@@ -1,0 +1,161 @@
+{
+  "name": "fake-visual-studio",
+  "version": "2.1.0",
+  "description": "FakeVisualStudio - 以 Node.js/Electron 撰寫的程式與專案編輯器（VB.NET、C#、Java、Node.js、JavaScript、PHP）",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "test": "node --test test/*.test.js test/*.test.mjs",
+    "build:win": "node build.mjs && node scripts/dist.js win",
+    "build:mac": "node build.mjs && node scripts/dist.js mac",
+    "build:mac-all": "node build.mjs && node scripts/dist.js mac --all"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "iconv-lite": "^0.7.3",
+    "jschardet": "^4.1.0",
+    "picomatch": "^4.0.7"
+  },
+  "devDependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "monaco-editor": "^0.58.0"
+  },
+  "optionalDependencies": {
+    "node-pty": "^1.1.0"
+  },
+  "author": "FakeVisualStudio",
+  "build": {
+    "appId": "tw.fakevisualstudio.editor",
+    "productName": "FakeVisualStudio",
+    "copyright": "FakeVisualStudio",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "src/main/**",
+      "src/shared/**",
+      "src/renderer/index.html",
+      "src/renderer/styles.css",
+      "dist/renderer/**",
+      "!dist/renderer/**/*.map",
+      "assets/**",
+      "!node_modules/node-pty/{build,deps,third_party,src,scripts,typings}/**",
+      "!node_modules/node-pty/**/*.pdb",
+      "!**/*.map"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**"
+    ],
+    "npmRebuild": false,
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.developer-tools",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "${productName} ${version}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "${productName}-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FakeVisualStudio",
+      "artifactName": "${productName}-${version}-Setup.${ext}",
+      "language": "1028",
+      "installerLanguages": [
+        "zh_TW"
+      ]
+    },
+    "afterPack": "scripts/afterPack.js",
+    "extraResources": [
+      {
+        "from": "tools/roslyn",
+        "to": "roslyn",
+        "filter": [
+          "**/*",
+          "!**/obj/**",
+          "!**/bin/**"
+        ]
+      }
+    ],
+    "portable": {
+      "artifactName": "${productName}-${version}-Portable.${ext}"
+    },
+    "fileAssociations": [
+      {
+        "ext": "sln",
+        "name": "Visual Studio Solution",
+        "description": "Visual Studio 方案",
+        "role": "Editor",
+        "rank": "Default",
+        "icon": "icon"
+      },
+      {
+        "ext": "slnx",
+        "name": "Visual Studio Solution (XML)",
+        "description": "Visual Studio 方案（XML）",
+        "role": "Editor",
+        "rank": "Default",
+        "icon": "icon"
+      },
+      {
+        "ext": "vbproj",
+        "name": "Visual Basic Project",
+        "description": "Visual Basic 專案",
+        "role": "Editor",
+        "rank": "Default",
+        "icon": "icon"
+      },
+      {
+        "ext": "csproj",
+        "name": "C# Project",
+        "description": "C# 專案",
+        "role": "Editor",
+        "rank": "Default",
+        "icon": "icon"
+      }
+    ]
+  }
+}

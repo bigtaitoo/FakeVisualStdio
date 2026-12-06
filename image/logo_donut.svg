@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- macOS 圓角方形背景漸層（溫暖奶油粉到淡薰衣草紫） -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5E8"/>
+      <stop offset="52%" stop-color="#FCE7F3"/>
+      <stop offset="100%" stop-color="#E6D8FF"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 甜甜圈麵包底色 -->
+    <radialGradient id="doughL" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#F8C98E"/>
+      <stop offset="72%" stop-color="#E59A54"/>
+      <stop offset="100%" stop-color="#C47435"/>
+    </radialGradient>
+    <radialGradient id="doughR" cx="56%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#F6C386"/>
+      <stop offset="72%" stop-color="#DF924D"/>
+      <stop offset="100%" stop-color="#BC6D2F"/>
+    </radialGradient>
+
+    <!-- 草莓粉紅糖霜 -->
+    <linearGradient id="pinkIcing" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FF9CC8"/>
+      <stop offset="48%" stop-color="#FF67A8"/>
+      <stop offset="100%" stop-color="#E53E89"/>
+    </linearGradient>
+
+    <!-- 焦糖巧克力糖霜 -->
+    <linearGradient id="chocoIcing" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#C97C46"/>
+      <stop offset="50%" stop-color="#9A5328"/>
+      <stop offset="100%" stop-color="#6B3214"/>
+    </linearGradient>
+
+    <!-- 咖啡杯與拿鐵 -->
+    <linearGradient id="cupGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EAE0D8"/>
+    </linearGradient>
+    <radialGradient id="latteGrad" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#D79A61"/>
+      <stop offset="100%" stop-color="#8B4F24"/>
+    </radialGradient>
+
+    <!-- 棒棒糖漸層 -->
+    <linearGradient id="lolliGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7EB3"/>
+      <stop offset="50%" stop-color="#FFE066"/>
+      <stop offset="100%" stop-color="#6EE7FF"/>
+    </linearGradient>
+    <linearGradient id="lolliGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="50%" stop-color="#FF8EC7"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+
+    <!-- 陰影濾鏡 -->
+    <filter id="tileShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#6D3F6F" flood-opacity="0.22"/>
+    </filter>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#7B3F5E" flood-opacity="0.24"/>
+    </filter>
+    <filter id="miniShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#7B3F5E" flood-opacity="0.22"/>
+    </filter>
+
+    <!-- 左甜甜圈洞口遮罩 -->
+    <mask id="leftDonutMask">
+      <rect width="1024" height="1024" fill="white"/>
+      <circle cx="386" cy="532" r="76" fill="black"/>
+    </mask>
+    <!-- 右甜甜圈洞口遮罩 -->
+    <mask id="rightDonutMask">
+      <rect width="1024" height="1024" fill="white"/>
+      <circle cx="638" cy="532" r="76" fill="black"/>
+    </mask>
+    <!-- 交錯層次裁切：讓左甜甜圈下半段蓋過右甜甜圈，形成無限交錯感 -->
+    <clipPath id="interlockBottomClip">
+      <rect x="440" y="532" width="160" height="220"/>
+    </clipPath>
+  </defs>
+
+  <!-- macOS Dock 留邊圓角方形底板（832x832 居中，符合 macOS Big Sur+ 圖示比例） -->
+  <g filter="url(#tileShadow)">
+    <rect x="96" y="96" width="832" height="832" rx="188" fill="url(#bgGrad)"/>
+    <rect x="96" y="96" width="832" height="832" rx="188" fill="url(#bgGlow)"/>
+    <rect x="102" y="102" width="820" height="820" rx="182" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="5"/>
+  </g>
+
+  <!-- 周圍點綴：可愛小星星與糖粒 -->
+  <g opacity="0.92">
+    <path d="M242 406 L250 420 L265 424 L250 429 L242 443 L234 429 L219 424 L234 420 Z" fill="#FFB347"/>
+    <path d="M786 382 L794 396 L809 400 L794 405 L786 419 L778 405 L763 400 L778 396 Z" fill="#C084FC"/>
+    <path d="M376 742 L383 754 L396 758 L383 762 L376 774 L369 762 L356 758 L369 754 Z" fill="#A78BFA"/>
+    <path d="M640 738 L647 750 L660 754 L647 758 L640 770 L633 758 L620 754 L633 750 Z" fill="#FBBF24"/>
+    <circle cx="218" cy="618" r="9" fill="#FF7EB3"/>
+    <circle cx="806" cy="596" r="8" fill="#60A5FA"/>
+    <circle cx="426" cy="300" r="7" fill="#F472B6"/>
+    <circle cx="604" cy="296" r="7" fill="#FBBF24"/>
+    <circle cx="420" cy="792" r="7" fill="#34D399"/>
+    <circle cx="614" cy="804" r="7" fill="#F472B6"/>
+  </g>
+
+  <!-- 上方中央：熱騰騰拉花咖啡杯 -->
+  <g filter="url(#miniShadow)" transform="translate(512, 266)">
+    <!-- 咖啡蒸氣 -->
+    <path d="M-22 -72 C-28 -86 -16 -98 -22 -112" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.88"/>
+    <path d="M0 -78 C-6 -94 6 -108 0 -122" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.92"/>
+    <path d="M22 -72 C16 -86 28 -98 22 -112" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.88"/>
+    <!-- 杯耳 -->
+    <path d="M58 -14 C88 -14 88 26 56 26" fill="none" stroke="#F4ECE4" stroke-width="14" stroke-linecap="round"/>
+    <!-- 杯身 -->
+    <path d="M-64 -26 L-54 36 C-50 62 -26 76 0 76 C26 76 50 62 54 36 L64 -26 Z" fill="url(#cupGrad)"/>
+    <!-- 杯口與拿鐵 -->
+    <ellipse cx="0" cy="-24" rx="64" ry="26" fill="#FFFFFF"/>
+    <ellipse cx="0" cy="-24" rx="54" ry="20" fill="url(#latteGrad)"/>
+    <!-- 愛心拉花 -->
+    <path d="M0 -13 C-10 -22 -22 -28 -16 -34 C-11 -39 -3 -34 0 -28 C3 -34 11 -39 16 -34 C22 -28 10 -22 0 -13 Z" fill="#FFF7ED" opacity="0.95"/>
+  </g>
+
+  <!-- 右上：彩虹旋轉棒棒糖 -->
+  <g filter="url(#miniShadow)" transform="translate(714, 286) rotate(36)">
+    <rect x="-6" y="40" width="12" height="72" rx="6" fill="#F3E5D8"/>
+    <circle cx="0" cy="0" r="50" fill="url(#lolliGrad1)"/>
+    <path d="M0 0 C12 -10 24 2 18 16 C10 30 -16 32 -28 16 C-42 -2 -34 -32 -8 -38 C20 -44 44 -20 40 10" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" opacity="0.88"/>
+    <ellipse cx="-16" cy="-18" rx="14" ry="8" transform="rotate(-30 -16 -18)" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+
+  <!-- 下方中央：粉紫彩虹棒棒糖 -->
+  <g filter="url(#miniShadow)" transform="translate(512, 774) rotate(-135)">
+    <rect x="-6" y="38" width="12" height="68" rx="6" fill="#F3E5D8"/>
+    <circle cx="0" cy="0" r="46" fill="url(#lolliGrad2)"/>
+    <path d="M0 0 C10 -10 22 2 16 14 C8 26 -14 28 -24 14 C-36 -2 -30 -28 -6 -34 C18 -40 40 -18 36 8" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.88"/>
+  </g>
+
+  <!-- 左上：薄荷藍粉糖果 -->
+  <g filter="url(#miniShadow)" transform="translate(306, 294) rotate(-24)">
+    <polygon points="-66,-22 -34,0 -66,22 -56,0" fill="#7DD3FC"/>
+    <polygon points="66,-22 34,0 66,22 56,0" fill="#7DD3FC"/>
+    <rect x="-38" y="-24" width="76" height="48" rx="24" fill="#F9A8D4"/>
+    <path d="M-20 -23 C-10 -6 -10 6 -20 23" fill="none" stroke="#BAE6FD" stroke-width="11"/>
+    <path d="M12 -23 C22 -6 22 6 12 23" fill="none" stroke="#FEF08A" stroke-width="11"/>
+    <ellipse cx="-10" cy="-12" rx="18" ry="6" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+
+  <!-- 左下：粉藍條紋糖果 -->
+  <g filter="url(#miniShadow)" transform="translate(274, 738) rotate(28)">
+    <polygon points="-60,-20 -30,0 -60,20 -50,0" fill="#A5F3FC"/>
+    <polygon points="60,-20 30,0 60,20 50,0" fill="#A5F3FC"/>
+    <rect x="-34" y="-22" width="68" height="44" rx="22" fill="#C4B5FD"/>
+    <path d="M-16 -21 C-6 -5 -6 5 -16 21" fill="none" stroke="#FBCFE8" stroke-width="10"/>
+    <path d="M12 -21 C22 -5 22 5 12 21" fill="none" stroke="#A5F3FC" stroke-width="10"/>
+    <ellipse cx="-8" cy="-10" rx="16" ry="5" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+
+  <!-- 右下：奶油紫黃糖果 -->
+  <g filter="url(#miniShadow)" transform="translate(744, 736) rotate(-28)">
+    <polygon points="-60,-20 -30,0 -60,20 -50,0" fill="#FDA4AF"/>
+    <polygon points="60,-20 30,0 60,20 50,0" fill="#FDA4AF"/>
+    <rect x="-34" y="-22" width="68" height="44" rx="22" fill="#FDE68A"/>
+    <path d="M-16 -21 C-6 -5 -6 5 -16 21" fill="none" stroke="#F472B6" stroke-width="10"/>
+    <path d="M12 -21 C22 -5 22 5 12 21" fill="none" stroke="#C084FC" stroke-width="10"/>
+    <ellipse cx="-8" cy="-10" rx="16" ry="5" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+
+  <!-- ==================== 兩個交錯的甜甜圈 ==================== -->
+  <!-- 1) 左邊草莓粉紅甜甜圈（主體） -->
+  <g filter="url(#softShadow)" mask="url(#leftDonutMask)">
+    <circle cx="386" cy="532" r="176" fill="url(#doughL)"/>
+    <!-- 波浪草莓糖霜 -->
+    <path d="M386 368 C456 368 518 408 542 466 C552 490 544 514 548 538 C552 562 532 586 520 608 C496 654 446 686 386 686 C322 686 266 654 240 602 C226 574 224 548 228 520 C232 492 228 468 244 444 C274 396 326 368 386 368 Z" fill="url(#pinkIcing)"/>
+    <!-- 糖霜光澤高光 -->
+    <path d="M274 468 C294 416 344 388 404 392" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" opacity="0.38"/>
+    <!-- 彩色糖針 -->
+    <g stroke-linecap="round" stroke-width="11">
+      <line x1="310" y1="422" x2="332" y2="412" stroke="#FEF08A"/>
+      <line x1="364" y1="398" x2="386" y2="408" stroke="#FFFFFF"/>
+      <line x1="426" y1="406" x2="444" y2="422" stroke="#67E8F9"/>
+      <line x1="274" y1="478" x2="294" y2="490" stroke="#A7F3D0"/>
+      <line x1="258" y1="538" x2="280" y2="532" stroke="#FDE047"/>
+      <line x1="278" y1="598" x2="296" y2="582" stroke="#FFFFFF"/>
+      <line x1="332" y1="646" x2="354" y2="636" stroke="#93C5FD"/>
+      <line x1="396" y1="654" x2="416" y2="644" stroke="#FDE047"/>
+      <line x1="454" y1="628" x2="470" y2="612" stroke="#A7F3D0"/>
+      <line x1="484" y1="460" x2="504" y2="472" stroke="#FEF08A"/>
+      <line x1="496" y1="572" x2="516" y2="562" stroke="#67E8F9"/>
+      <line x1="340" y1="450" x2="354" y2="434" stroke="#C4B5FD"/>
+      <line x1="452" y1="490" x2="466" y2="506" stroke="#FFFFFF"/>
+      <line x1="312" y1="572" x2="328" y2="584" stroke="#FCA5A5"/>
+    </g>
+  </g>
+
+  <!-- 2) 右邊焦糖巧克力甜甜圈（上半部壓在左甜甜圈上方，營造交錯感） -->
+  <g filter="url(#softShadow)" mask="url(#rightDonutMask)">
+    <circle cx="638" cy="532" r="176" fill="url(#doughR)"/>
+    <!-- 焦糖巧克力糖霜 -->
+    <path d="M638 368 C706 368 764 408 790 464 C802 490 796 516 800 542 C802 568 784 592 770 614 C742 658 692 686 638 686 C576 686 520 652 494 600 C482 576 478 548 482 522 C486 496 482 470 498 446 C528 396 580 368 638 368 Z" fill="url(#chocoIcing)"/>
+    <!-- 奶油淋醬波紋 -->
+    <path d="M518 468 C544 410 598 386 638 418 C674 446 696 382 742 424 C772 452 742 500 778 532" fill="none" stroke="#FFF4E6" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+    <path d="M562 634 C606 664 662 606 704 640 C736 666 768 626 774 584" fill="none" stroke="#FFD6E7" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    <!-- 光澤 -->
+    <path d="M538 446 C560 404 606 384 654 388" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.28"/>
+  </g>
+
+  <!-- 3) 交錯重疊處：將左甜甜圈下半段再疊一層到右甜甜圈之上，形成真實的雙環交錯 -->
+  <g clip-path="url(#interlockBottomClip)" mask="url(#leftDonutMask)">
+    <circle cx="386" cy="532" r="176" fill="url(#doughL)"/>
+    <path d="M386 368 C456 368 518 408 542 466 C552 490 544 514 548 538 C552 562 532 586 520 608 C496 654 446 686 386 686 C322 686 266 654 240 602 C226 574 224 548 228 520 C232 492 228 468 244 444 C274 396 326 368 386 368 Z" fill="url(#pinkIcing)"/>
+    <g stroke-linecap="round" stroke-width="11">
+      <line x1="454" y1="628" x2="470" y2="612" stroke="#A7F3D0"/>
+      <line x1="496" y1="572" x2="516" y2="562" stroke="#67E8F9"/>
+      <line x1="472" y1="598" x2="490" y2="606" stroke="#FEF08A"/>
+    </g>
+  </g>
+</svg>

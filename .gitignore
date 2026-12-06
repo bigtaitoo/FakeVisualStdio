@@ -1,0 +1,20 @@
+# 依賴與建置輸出
+node_modules/
+dist/
+release/
+release_*/
+*.tsbuildinfo
+
+# .NET / Roslyn 建置暫存
+tools/roslyn/**/bin/
+tools/roslyn/**/obj/
+
+# 系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.fvs/
+
+# 開發參考截圖（避免將個人環境或公司專案截圖公開到 Public repo）
+issue/

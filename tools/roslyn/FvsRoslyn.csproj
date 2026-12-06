@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    FakeVisualStudio 的 VB.NET／C# 語言服務（LSP）
+    使用 .NET SDK 內附的 Roslyn（dotnet-format 工具附帶的組件），不必從網路下載套件。
+    由 FakeVisualStudio 執行：dotnet build FvsRoslyn.csproj -c Release -o <使用者資料夾>/roslyn
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FvsRoslyn</AssemblyName>
+    <RootNamespace>FvsRoslyn</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>zh-Hant;en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;CS0618;MSB3277</NoWarn>
+    <RoslynDir>$([MSBuild]::NormalizeDirectory('$(MSBuildExtensionsPath)', 'DotnetTools', 'dotnet-format'))</RoslynDir>
+    <UseSdkRoslyn Condition="'$(UseSdkRoslyn)' == '' and Exists('$(RoslynDir)Microsoft.CodeAnalysis.Features.dll')">true</UseSdkRoslyn>
+  </PropertyGroup>
+
+  <!-- 使用 SDK 內附的 Roslyn -->
+  <ItemGroup Condition="'$(UseSdkRoslyn)' == 'true'">
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.dll" />
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.CSharp.dll" />
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.VisualBasic.dll" />
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.Workspaces.dll" />
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.CSharp.Workspaces.dll" />
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.VisualBasic.Workspaces.dll" />
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.Features.dll" />
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.CSharp.Features.dll" />
+    <Reference Include="$(RoslynDir)Microsoft.CodeAnalysis.VisualBasic.Features.dll" />
+    <Reference Include="$(RoslynDir)System.Composition.AttributedModel.dll" />
+    <Reference Include="$(RoslynDir)System.Composition.Runtime.dll" />
+    <Reference Include="$(RoslynDir)System.Composition.Hosting.dll" />
+    <Reference Include="$(RoslynDir)System.Composition.TypedParts.dll" />
+    <Reference Include="$(RoslynDir)System.Composition.Convention.dll" />
+    <!-- 執行時需要的相依組件（各版 SDK 附的檔案不同：用萬用字元，沒有的就略過） -->
+    <None Include="$(RoslynDir)Humanizer*.dll;$(RoslynDir)Microsoft.Bcl.AsyncInterfaces*.dll;$(RoslynDir)Microsoft.DiaSymReader*.dll;$(RoslynDir)Microsoft.CodeAnalysis.AnalyzerUtilities*.dll;$(RoslynDir)Microsoft.CodeAnalysis.Elfie*.dll"
+          CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <!-- 中文等訊息資源 -->
+    <None Include="$(RoslynDir)zh-Hant/Microsoft.CodeAnalysis*.resources.dll" Link="zh-Hant/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <!-- SDK 沒有附 Roslyn 時改用 NuGet 套件 -->
+  <ItemGroup Condition="'$(UseSdkRoslyn)' != 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="4.8.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Features" Version="4.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="refs/**" />
+    <None Remove="refs/**" />
+  </ItemGroup>
+
+  <!-- 編輯 .NET Framework 專案需要的參考組件（macOS 沒有安裝）：另外下載，失敗也不影響建置 -->
+  <Target Name="FvsDownloadReferenceAssemblies" AfterTargets="Build"
+          Condition="'$(FvsNoDownload)' != 'true' and !Exists('$(NuGetPackageRoot)microsoft.netframework.referenceassemblies.net48')">
+    <Message Importance="high" Text="下載 .NET Framework 4.8 參考組件（供 WinForms 等舊專案使用）…" />
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; restore &quot;$(MSBuildThisFileDirectory)refs/FvsRefs.csproj&quot; -nologo -v q"
+          IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="FvsRefsExit" />
+    </Exec>
+    <Message Importance="high" Condition="'$(FvsRefsExit)' != '0'" Text="（無法下載 .NET Framework 參考組件：舊式 WinForms 專案只會檢查語法，其他功能不受影響）" />
+  </Target>
+</Project>

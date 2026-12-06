@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; worker-src 'self' blob:;" />
+  <title>FakeVisualStudio</title>
+  <link rel="stylesheet" href="../../dist/renderer/app.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-dark">
+  <header id="toolbar" class="vs-toolbar">
+    <div class="tb-group">
+      <button class="tb-btn" id="tb-save" title="儲存 (⌘S / Ctrl+S)"><i class="codicon codicon-save"></i></button>
+      <button class="tb-btn" id="tb-save-all" title="全部儲存 (⌥⌘S / Ctrl+Alt+S)"><i class="codicon codicon-save-all"></i></button>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="tb-group">
+      <button class="tb-btn" id="tb-undo" title="復原 (⌘Z / Ctrl+Z)"><i class="codicon codicon-discard"></i></button>
+      <button class="tb-btn" id="tb-redo" title="取消復原 (⇧⌘Z / Ctrl+Y)"><i class="codicon codicon-redo"></i></button>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="tb-group">
+      <select id="tb-config" class="tb-select" title="建置組態">
+        <option value="Debug">Debug</option>
+        <option value="Release">Release</option>
+      </select>
+      <button class="tb-btn tb-start" id="tb-debug" title="開始偵錯 (F5)"><i class="codicon codicon-play"></i><span>開始</span></button>
+      <button class="tb-btn" id="tb-run" title="啟動但不偵錯 (Ctrl+F5)"><i class="codicon codicon-run"></i></button>
+      <button class="tb-btn" id="tb-build" title="建置 (⇧⌘B / Ctrl+Shift+B)"><i class="codicon codicon-tools"></i></button>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="tb-group">
+      <button class="tb-btn" id="tb-comment" title="切換行註解 (⌘/ / Ctrl+/)"><i class="codicon codicon-comment"></i></button>
+      <button class="tb-btn" id="tb-cleanup" title="執行程式碼清除 (⇧⌘L / Ctrl+Shift+L)"><i class="codicon codicon-sparkle"></i></button>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="tb-group">
+      <button class="tb-btn" id="tb-bm-toggle" title="切換書籤 (⌥⌘K / Ctrl+Alt+K)"><i class="codicon codicon-bookmark"></i></button>
+      <button class="tb-btn" id="tb-bm-prev" title="上一個書籤 (Alt+PageUp)"><i class="codicon codicon-arrow-up"></i></button>
+      <button class="tb-btn" id="tb-bm-next" title="下一個書籤 (Alt+PageDown)"><i class="codicon codicon-arrow-down"></i></button>
+      <button class="tb-btn" id="tb-bm-list" title="檢視所有書籤"><i class="codicon codicon-list-flat"></i></button>
+      <button class="tb-btn" id="tb-bm-clear" title="清除所有書籤"><i class="codicon codicon-clear-all"></i></button>
+    </div>
+    <span class="tb-spacer"></span>
+    <div class="tb-group">
+      <button class="tb-btn" id="tb-theme" title="切換暗色 / 亮色模式"><i class="codicon codicon-color-mode"></i></button>
+      <button class="tb-btn" id="tb-split" title="向右分割編輯器 (⌘\ / Ctrl+\)"><i class="codicon codicon-split-horizontal"></i></button>
+      <button class="tb-btn" id="tb-options" title="選項 (⌘, / Ctrl+,)"><i class="codicon codicon-settings-gear"></i></button>
+    </div>
+  </header>
+  <div id="app">
+    <nav id="activitybar">
+      <button class="ab-btn active" data-view="explorer" title="方案總管 (⇧⌘E / Ctrl+Shift+E)"><i class="codicon codicon-files"></i></button>
+      <button class="ab-btn" data-view="search" title="搜尋 (⇧⌘F / Ctrl+Shift+F)"><i class="codicon codicon-search"></i></button>
+      <button class="ab-btn" data-view="scm" title="原始檔控制 (⌃⇧G / Ctrl+Shift+G)"><i class="codicon codicon-source-control"></i><span id="ab-scm-badge" class="ab-badge hidden"></span></button>
+      <button class="ab-btn" data-view="debug" title="執行與偵錯"><i class="codicon codicon-debug-alt"></i></button>
+    </nav>
+    <aside id="sidebar">
+      <section id="view-explorer" class="view">
+        <div class="panel-header">
+          <span class="panel-title">方案總管</span>
+          <span class="panel-actions">
+            <button class="icon-btn" id="btn-add-solution" title="多開方案（加入其他方案或專案）"><i class="codicon codicon-add"></i></button>
+            <button class="icon-btn hidden" id="btn-close-solution" title="關閉方案"><i class="codicon codicon-close-all"></i></button>
+            <button class="icon-btn hidden" id="btn-switch-view" title="切換檢視"><i class="codicon codicon-list-tree"></i></button>
+            <button class="icon-btn hidden toggle-btn" id="btn-show-all" title="顯示所有檔案"><i class="codicon codicon-eye"></i></button>
+            <button class="icon-btn" id="btn-open-folder" title="開啟資料夾 (⌥⇧⌘O / Ctrl+Alt+Shift+O)"><i class="codicon codicon-folder-opened"></i></button>
+            <button class="icon-btn" id="btn-refresh" title="重新整理"><i class="codicon codicon-refresh"></i></button>
+            <button class="icon-btn" id="btn-collapse" title="全部摺疊"><i class="codicon codicon-collapse-all"></i></button>
+          </span>
+        </div>
+        <div id="folder-name" class="folder-name hidden"></div>
+        <div id="sln-banner" class="sln-banner hidden"></div>
+        <div id="tree" class="tree" tabindex="0"></div>
+        <div id="solution-tree" class="tree hidden" tabindex="0"></div>
+        <div id="sidebar-empty" class="sidebar-empty">
+          <p>尚未開啟資料夾</p>
+          <button class="primary-btn" id="btn-open-solution-2">開啟方案或專案</button>
+          <button class="primary-btn secondary" id="btn-open-folder-2">開啟資料夾</button>
+        </div>
+        <div id="outline-section" class="outline-section">
+          <div id="outline-resize" class="outline-resize"></div>
+          <div id="outline-header" class="section-header"><i class="codicon codicon-chevron-down chev"></i>大綱</div>
+          <div id="outline" class="outline"></div>
+        </div>
+      </section>
+      <section id="view-search" class="view hidden">
+        <div class="panel-header">
+          <span class="panel-title">搜尋</span>
+          <span class="panel-actions">
+            <button class="icon-btn" id="btn-search-refresh" title="重新搜尋"><i class="codicon codicon-refresh"></i></button>
+            <button class="icon-btn" id="btn-search-clear" title="清除結果"><i class="codicon codicon-clear-all"></i></button>
+            <button class="icon-btn" id="btn-search-collapse" title="全部摺疊 / 展開"><i class="codicon codicon-collapse-all"></i></button>
+          </span>
+        </div>
+        <div class="search-form">
+          <div class="search-row">
+            <button class="icon-btn" id="btn-toggle-replace" title="切換取代"><i class="codicon codicon-chevron-right"></i></button>
+            <div class="input-box">
+              <input id="search-input" type="text" placeholder="搜尋" spellcheck="false" />
+              <button class="toggle-btn" data-opt="matchCase" title="大小寫須相符"><i class="codicon codicon-case-sensitive"></i></button>
+              <button class="toggle-btn" data-opt="wholeWord" title="全字拼寫須相符"><i class="codicon codicon-whole-word"></i></button>
+              <button class="toggle-btn" data-opt="isRegex" title="使用規則運算式"><i class="codicon codicon-regex"></i></button>
+            </div>
+          </div>
+          <div class="search-row hidden" id="replace-row">
+            <span class="indent"></span>
+            <div class="input-box">
+              <input id="replace-input" type="text" placeholder="取代" spellcheck="false" />
+            </div>
+            <button class="icon-btn" id="btn-replace-all" title="全部取代 (⌘Enter / Ctrl+Enter)"><i class="codicon codicon-replace-all"></i></button>
+          </div>
+          <div class="search-row">
+            <span class="indent"></span>
+            <button class="link-btn small" id="btn-toggle-details"><i class="codicon codicon-ellipsis"></i> 篩選檔案</button>
+          </div>
+          <div id="search-details" class="search-details hidden">
+            <label>要包含的檔案</label>
+            <input id="search-include" type="text" placeholder="例如 *.vb, *.cs, src/**" spellcheck="false" />
+            <label>要排除的檔案</label>
+            <input id="search-exclude" type="text" placeholder="例如 *.Designer.vb, Migrations" spellcheck="false" />
+            <label class="check"><input type="checkbox" id="search-default-excludes" checked /> 排除 node_modules、bin、obj、vendor、target 等</label>
+          </div>
+        </div>
+        <div id="search-summary" class="search-summary"></div>
+        <div id="search-results" class="search-results"></div>
+      </section>
+      <section id="view-scm" class="view hidden">
+        <div class="panel-header">
+          <span class="panel-title">原始檔控制</span>
+          <span class="panel-actions">
+            <span id="scm-sync-info" class="scm-sync-info"></span>
+            <button class="icon-btn" id="scm-pull" title="拉取"><i class="codicon codicon-arrow-down"></i></button>
+            <button class="icon-btn" id="scm-push" title="推送"><i class="codicon codicon-arrow-up"></i></button>
+            <button class="icon-btn" id="scm-refresh" title="重新整理"><i class="codicon codicon-refresh"></i></button>
+            <button class="icon-btn" id="scm-more" title="更多動作"><i class="codicon codicon-ellipsis"></i></button>
+          </span>
+        </div>
+        <div id="scm-empty" class="sidebar-empty scm-empty">
+          <p id="scm-empty-text">尚未開啟資料夾</p>
+          <button class="primary-btn hidden" id="scm-init">初始化存放庫</button>
+        </div>
+        <div id="scm-body" class="hidden">
+          <div class="scm-input">
+            <textarea id="scm-message" rows="1" spellcheck="false" placeholder="訊息"></textarea>
+            <button class="primary-btn" id="scm-commit"><i class="codicon codicon-check"></i> 提交</button>
+            <div id="scm-state" class="scm-state hidden"></div>
+          </div>
+          <div id="scm-list" class="scm-list"></div>
+        </div>
+      </section>
+      <section id="view-debug" class="view hidden">
+        <div class="panel-header">
+          <span class="panel-title">執行與偵錯</span>
+          <span id="dbg-state" class="dbg-state"></span>
+        </div>
+        <div class="dbg-start-row">
+          <button class="primary-btn" id="dbg-start"><i class="codicon codicon-debug-alt"></i> 開始偵錯 (F5)</button>
+          <div id="dbg-target" class="dbg-target"></div>
+        </div>
+        <div class="dbg-sections">
+          <div class="dbg-section grow">
+            <div class="dbg-section-header"><i class="codicon codicon-chevron-down chev"></i>變數</div>
+            <div id="dbg-vars" class="dbg-body"></div>
+          </div>
+          <div class="dbg-section">
+            <div class="dbg-section-header"><i class="codicon codicon-chevron-down chev"></i>監看式<span class="spacer"></span><button class="icon-btn" id="dbg-add-watch" title="新增監看式"><i class="codicon codicon-add"></i></button></div>
+            <div id="dbg-watch" class="dbg-body"></div>
+          </div>
+          <div class="dbg-section">
+            <div class="dbg-section-header"><i class="codicon codicon-chevron-down chev"></i>呼叫堆疊</div>
+            <div id="dbg-stack" class="dbg-body"></div>
+          </div>
+          <div class="dbg-section">
+            <div class="dbg-section-header"><i class="codicon codicon-chevron-down chev"></i>中斷點 <span id="dbg-bp-count" class="pill"></span><span class="spacer"></span><button class="icon-btn" id="dbg-clear-bps" title="刪除所有中斷點"><i class="codicon codicon-close-all"></i></button></div>
+            <div id="dbg-bps" class="dbg-body"></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+    <div id="splitter"></div>
+    <main id="main">
+      <div id="tabs" class="tabs"></div>
+      <div id="navbar" class="vs-navbar hidden"></div>
+      <div id="editor-host">
+        <div id="debug-toolbar" class="hidden">
+          <span class="dbg-grip" title="拖曳移動"><i class="codicon codicon-gripper"></i></span>
+          <button class="icon-btn" id="dbg-tb-continue" title="繼續 (F5)"><i class="codicon codicon-debug-continue"></i></button>
+          <button class="icon-btn" id="dbg-tb-pause" title="全部中斷 (F6)"><i class="codicon codicon-debug-pause"></i></button>
+          <button class="icon-btn" id="dbg-tb-next" title="不進入函式 (F10)"><i class="codicon codicon-debug-step-over"></i></button>
+          <button class="icon-btn" id="dbg-tb-in" title="逐步執行 (F11)"><i class="codicon codicon-debug-step-into"></i></button>
+          <button class="icon-btn" id="dbg-tb-out" title="跳離函式 (⇧F11)"><i class="codicon codicon-debug-step-out"></i></button>
+          <button class="icon-btn" id="dbg-tb-restart" title="重新啟動 (⇧⌘F5)"><i class="codicon codicon-debug-restart"></i></button>
+          <button class="icon-btn" id="dbg-tb-stop" title="停止 (⇧F5)"><i class="codicon codicon-debug-stop"></i></button>
+        </div>
+        <div id="editor-panes">
+          <div id="editor"></div>
+          <div id="split-splitter" class="hidden"></div>
+          <div id="split-pane" class="hidden">
+            <div class="split-bar">
+              <i class="codicon codicon-split-horizontal"></i>
+              <span id="split-title"></span>
+              <span class="spacer"></span>
+              <button class="icon-btn" id="split-close" title="關閉分割檢視"><i class="codicon codicon-close"></i></button>
+            </div>
+            <div id="split-editor"></div>
+          </div>
+        </div>
+        <div id="diff-host" class="hidden">
+          <div class="diff-bar">
+            <i class="codicon codicon-diff"></i><span id="diff-title"></span><span id="diff-count" class="dim"></span>
+            <span class="spacer"></span>
+            <button class="icon-btn" id="diff-prev" title="上一個變更"><i class="codicon codicon-arrow-up"></i></button>
+            <button class="icon-btn" id="diff-next" title="下一個變更"><i class="codicon codicon-arrow-down"></i></button>
+            <button class="icon-btn toggle-btn" id="diff-inline" title="切換並排 / 內嵌檢視"><i class="codicon codicon-split-horizontal"></i></button>
+            <button class="icon-btn" id="diff-open" title="開啟檔案"><i class="codicon codicon-go-to-file"></i></button>
+          </div>
+          <div id="diff-editor"></div>
+        </div>
+        <div id="welcome" class="welcome">
+          <div class="welcome-head">
+            <img class="welcome-logo" src="../../assets/logo.png" alt="" />
+            <h1>FakeVisualStudio <span id="welcome-version" class="welcome-version"></span></h1>
+          </div>
+          <p class="subtitle">VB.NET · C# · Java · Node.js · JavaScript · PHP</p>
+          <div class="welcome-actions">
+            <button class="link-btn" id="w-open-solution"><span class="badge b-sln">SLN</span> 開啟方案或專案…</button>
+            <button class="link-btn" id="w-open-folder"><i class="codicon codicon-folder-opened"></i> 開啟資料夾…</button>
+            <button class="link-btn" id="w-open-file"><i class="codicon codicon-go-to-file"></i> 開啟檔案…</button>
+          </div>
+          <h2>最近開啟</h2>
+          <ul id="recent-list" class="recent-list"></ul>
+        </div>
+      </div>
+      <div id="panel-splitter" class="hidden"></div>
+      <section id="panel" class="hidden">
+        <div class="panel-bar">
+          <button class="panel-tab active" data-view="problems">問題 <span id="problems-count" class="pill"></span></button>
+          <button class="panel-tab" data-view="output">輸出</button>
+          <button class="panel-tab" data-view="terminal">終端機</button>
+          <button class="panel-tab" data-view="debug">偵錯主控台</button>
+          <span class="panel-spacer"></span>
+          <select id="panel-term-select" class="hidden" title="切換終端機"></select>
+          <button class="icon-btn hidden" id="panel-new-term" title="新增終端機 (⌃⇧`)"><i class="codicon codicon-add"></i></button>
+          <button class="icon-btn hidden" id="panel-kill-term" title="關閉終端機"><i class="codicon codicon-trash"></i></button>
+          <button class="icon-btn" id="panel-clear" title="清除"><i class="codicon codicon-clear-all"></i></button>
+          <button class="icon-btn" id="panel-close" title="關閉面板 (⌘J)"><i class="codicon codicon-close"></i></button>
+        </div>
+        <div id="panel-body">
+          <div id="panel-problems"><div id="problems-list"></div></div>
+          <div id="panel-output" class="hidden"></div>
+          <div id="panel-terminals" class="hidden"></div>
+          <div id="panel-debug" class="hidden">
+            <div id="debug-console-out"></div>
+            <div class="debug-console-input"><i class="codicon codicon-chevron-right"></i><input id="debug-console-input" type="text" spellcheck="false" placeholder="輸入運算式（暫停時以目前的堆疊框架求值）" /></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <footer id="statusbar">
+    <div class="sb-left">
+      <span id="sb-branch" class="sb-item clickable hidden"></span>
+      <span id="sb-problems" class="sb-item clickable" title="問題 (⇧⌘M)"></span>
+      <span id="sb-build" class="sb-item"></span>
+      <span id="sb-message" class="sb-item"></span>
+    </div>
+    <div class="sb-right">
+      <span id="sb-config" class="sb-item clickable" title="建置組態"></span>
+      <span id="sb-cursor" class="sb-item"></span>
+      <span id="sb-indent" class="sb-item clickable" title="縮排"></span>
+      <span id="sb-encoding" class="sb-item clickable" title="選取編碼"></span>
+      <span id="sb-eol" class="sb-item clickable" title="選取行尾序列"></span>
+      <span id="sb-language" class="sb-item clickable" title="選取語言模式"></span>
+      <span id="sb-lsp" class="sb-item clickable"></span>
+    </div>
+  </footer>
+  <div id="popup" class="popup hidden"></div>
+  <div id="quickopen" class="quickopen hidden">
+    <input type="text" spellcheck="false" placeholder="輸入檔名搜尋，「:」前往行，「@」前往符號" />
+    <div class="qo-list"></div>
+  </div>
+  <script type="module" src="../../dist/renderer/app.js"></script>
+</body>
+</html>
