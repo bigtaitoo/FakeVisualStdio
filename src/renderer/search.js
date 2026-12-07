@@ -6,10 +6,12 @@ import { badgeOf } from './languages.js';
 const fvs = window.fvs;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
+const normSlash = (p) => String(p || '').replace(/\\/g, '/').replace(/\/+$/, '');
+const baseOf = (p) => normSlash(p).split('/').pop() || p;
 
 export class SearchView {
   /**
-   * @param {{getRoot:()=>any, getTabs:()=>any[], findTab:(p:string)=>any, openAt:(p:string, line:number, col:number, len:number, preview:boolean)=>Promise<any>,
+   * @param {{getRoot:()=>any, getDefaultRoots?:()=>string[], getTabs:()=>any[], findTab:(p:string)=>any, openAt:(p:string, line:number, col:number, len:number, preview:boolean)=>Promise<any>,
    *          ask:(o:any)=>Promise<number>, setMessage:(t:string)=>void, labelOf:(enc:string)=>string, onReplacedOnDisk:(paths:string[])=>void}} hooks
    */
   constructor(hooks) {
@@ -19,8 +21,11 @@ export class SearchView {
     this.include = $('search-include');
     this.exclude = $('search-exclude');
     this.useDefault = $('search-default-excludes');
+    this.scopeBar = $('search-scope-bar');
+    this.scopeLabel = $('search-scope-label');
     this.resultsEl = $('search-results');
     this.summaryEl = $('search-summary');
+    this.scope = null; // { kind, label, roots: string[] } | null
     this.opts = { matchCase: false, wholeWord: false, isRegex: false };
     this.results = []; // [{ path, rel, encoding, open, matches: [...] }]
     this.collapsed = new Set();
@@ -41,6 +46,14 @@ export class SearchView {
     $('btn-replace-all').addEventListener('click', () => this.replaceAll());
     $('btn-search-refresh').addEventListener('click', () => this.run(true));
     $('btn-search-clear').addEventListener('click', () => this.clear());
+    const clearScopeBtn = $('btn-search-scope-clear');
+    if (clearScopeBtn) {
+      clearScopeBtn.addEventListener('click', () => {
+        this.setScope(null);
+        if (this.input.value) this.run(true);
+        else this.summaryEl.textContent = '';
+      });
+    }
     $('btn-search-collapse').addEventListener('click', () => {
       const allCollapsed = this.results.every((r) => this.collapsed.has(r.path));
       this.collapsed = allCollapsed ? new Set() : new Set(this.results.map((r) => r.path));
@@ -79,6 +92,45 @@ export class SearchView {
     });
   }
 
+  setScope(scope) {
+    const roots = scope && Array.isArray(scope.roots)
+      ? [...new Set(scope.roots.map((r) => String(r || '').trim()).filter(Boolean))]
+      : [];
+    this.scope = roots.length ? { kind: scope.kind || 'scope', label: scope.label || baseOf(roots[0]), roots } : null;
+    if (this.scopeBar && this.scopeLabel) {
+      this.scopeBar.classList.toggle('hidden', !this.scope);
+      this.scopeLabel.textContent = this.scope ? `搜尋範圍：${this.scope.label}` : '';
+      this.scopeBar.title = this.scope ? `${this.scope.label}\n${this.scope.roots.join('\n')}` : '';
+    }
+  }
+
+  _activeRoots() {
+    if (this.scope && this.scope.roots.length) return this.scope.roots;
+    if (this.hooks.getDefaultRoots) {
+      const list = this.hooks.getDefaultRoots().filter(Boolean);
+      if (list.length) return list;
+    }
+    const root = this.hooks.getRoot();
+    return root && root.path ? [root.path] : [];
+  }
+
+  _matchRootForPath(filePath, roots) {
+    const fp = normSlash(filePath);
+    const fpLow = fp.toLowerCase();
+    let best = null;
+    for (const r of roots) {
+      const rn = normSlash(r);
+      const rnLow = rn.toLowerCase();
+      if (fpLow === rnLow || fpLow.startsWith(rnLow + '/')) {
+        if (!best || rn.length > best.rn.length) best = { r, rn };
+      }
+    }
+    if (!best) return null;
+    const inner = fp.slice(best.rn.length + 1);
+    const rel = roots.length > 1 ? `${baseOf(best.r)}/${inner}` : inner;
+    return { root: best.r, rel };
+  }
+
   setReplaceMode(on) {
     this.replaceMode = on;
     $('replace-row').classList.toggle('hidden', !on);
@@ -86,10 +138,14 @@ export class SearchView {
     this.render();
   }
 
-  focus(mode, seed) {
+  focus(mode, seed, scope) {
+    if (scope !== undefined) this.setScope(scope);
     if (mode === 'replace') this.setReplaceMode(true);
+    else if (scope !== undefined && mode === 'find') this.setReplaceMode(false);
     if (seed) {
       this.input.value = seed;
+      this.run(true);
+    } else if (scope !== undefined && this.input.value) {
       this.run(true);
     }
     const target = mode === 'replace' && this.input.value ? this.replaceInput : this.input;
@@ -126,9 +182,9 @@ export class SearchView {
   }
 
   async run(force = false) {
-    const root = this.hooks.getRoot();
+    const roots = this._activeRoots();
     const q = this.input.value;
-    const key = JSON.stringify([q, this.opts, this.include.value, this.exclude.value, this.useDefault.checked, root && root.path]);
+    const key = JSON.stringify([q, this.opts, this.include.value, this.exclude.value, this.useDefault.checked, roots]);
     if (!force && key === this.lastQuery) return;
     this.lastQuery = key;
     const id = ++this.searchId;
@@ -140,8 +196,8 @@ export class SearchView {
       this.render();
       return;
     }
-    if (!root) {
-      this.summaryEl.textContent = '請先開啟資料夾';
+    if (!roots.length) {
+      this.summaryEl.textContent = '請先開啟資料夾或方案';
       this.render();
       return;
     }
@@ -155,12 +211,21 @@ export class SearchView {
     }
     this.summaryEl.innerHTML = '<i class="codicon codicon-sync codicon-modifier-spin"></i> 搜尋中…';
 
-    // 已開啟的檔案：用編輯器內容
-    const tabs = this.hooks.getTabs().filter((t) => !t.readOnly && t.path.startsWith(root.path));
-    for (const t of tabs) {
+    // 已開啟的檔案：用編輯器內容（僅限目前搜尋範圍內）
+    const seenTabs = new Set();
+    const tabs = [];
+    for (const t of this.hooks.getTabs()) {
+      if (t.readOnly || (t.diff && t.diff.virtual)) continue;
+      const hit = this._matchRootForPath(t.path, roots);
+      if (!hit) continue;
+      const k = normSlash(t.path).toLowerCase();
+      if (seenTabs.has(k)) continue;
+      seenTabs.add(k);
+      tabs.push({ tab: t, rel: hit.rel });
+    }
+    for (const { tab: t, rel } of tabs) {
       const matches = this.searchModel(t, re);
       if (matches.length) {
-        const rel = t.path.slice(root.path.length + 1).split(/[\\/]/).join('/');
         this.results.push({ path: t.path, rel, encoding: t.meta.encoding, open: true, matches });
       }
     }
@@ -170,13 +235,14 @@ export class SearchView {
     try {
       summary = await fvs.search({
         id,
-        root: root.path,
+        root: roots[0],
+        roots,
         query: q,
         ...this.opts,
         include: this.include.value,
         exclude: this.exclude.value,
         useDefaultExcludes: this.useDefault.checked,
-        skipPaths: tabs.map((t) => t.path),
+        skipPaths: tabs.map((x) => x.tab.path),
       });
     } catch (e) {
       if (id !== this.searchId) return;
@@ -187,9 +253,10 @@ export class SearchView {
     this.render();
     const files = this.results.length;
     const count = this.results.reduce((n, r) => n + r.matches.length, 0);
+    const scopeNote = this.scope ? `（${this.scope.label}）` : '';
     this.summaryEl.textContent = count
-      ? `${files} 個檔案中有 ${count} 個結果${summary.limitHit ? '（已達上限，請縮小範圍）' : ''} · ${(summary.ms / 1000).toFixed(1)} 秒`
-      : `沒有找到結果（搜尋了 ${summary.searched + tabs.length} 個檔案）`;
+      ? `${files} 個檔案中有 ${count} 個結果${scopeNote}${summary.limitHit ? '（已達上限，請縮小範圍）' : ''} · ${(summary.ms / 1000).toFixed(1)} 秒`
+      : `沒有找到結果${scopeNote}（搜尋了 ${summary.searched + tabs.length} 個檔案）`;
   }
 
   scheduleRender() {

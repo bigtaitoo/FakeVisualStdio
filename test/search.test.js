@@ -103,3 +103,54 @@ test('取代字串展開與單一取代', () => {
   assert.equal(ts.replaceNthInLine('a a a', ts.buildRegex('a', {}), 1, 'b', false), 'a b a');
   assert.throws(() => ts.buildRegex('(', { isRegex: true }));
 });
+
+test('normalizeRoots 去除重複與被父資料夾涵蓋的子專案目錄', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'fvs-roots-'));
+  const slnDir = path.join(base, 'MySolution');
+  const innerProj = path.join(slnDir, 'WebApp');
+  const extProj = path.join(base, 'SharedLib');
+  fs.mkdirSync(innerProj, { recursive: true });
+  fs.mkdirSync(extProj, { recursive: true });
+  const normalized = ss.normalizeRoots({ root: slnDir, roots: [innerProj, slnDir, extProj, extProj] });
+  assert.deepStrictEqual(normalized.sort(), [path.resolve(slnDir), path.resolve(extProj)].sort());
+});
+
+test('多根目錄方案搜尋（含方案外專案）與單一專案範圍搜尋', async () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'fvs-sln-search-'));
+  const slnDir = path.join(base, 'OrderSln');
+  const projA = path.join(slnDir, 'OrderWeb');
+  const projB = path.join(slnDir, 'OrderApi');
+  const extLib = path.join(base, 'SharedCore');
+  const write = (dir, rel, txt) => {
+    const p = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, txt, 'utf8');
+  };
+  write(projA, 'Default.aspx', '<asp:Label Text="InvoiceToken" />');
+  write(projB, 'OrderController.cs', '// InvoiceToken in API');
+  write(extLib, 'Helper.vb', "' InvoiceToken in External Lib");
+
+  // 整個方案搜尋（包含方案根目錄、內部子專案與方案外部專案）：不應重複，且會加上根目錄名稱前綴
+  const slnFiles = [];
+  const slnSummary = await ss.search(
+    { roots: [slnDir, projA, extLib], query: 'InvoiceToken' },
+    (b) => slnFiles.push(...b),
+    { cancelled: false }
+  );
+  assert.equal(slnSummary.fileCount, 3);
+  assert.equal(slnSummary.matchCount, 3);
+  assert.deepStrictEqual(
+    slnFiles.map((f) => f.rel).sort(),
+    ['OrderSln/OrderApi/OrderController.cs', 'OrderSln/OrderWeb/Default.aspx', 'SharedCore/Helper.vb']
+  );
+
+  // 單一專案範圍搜尋：只回傳 OrderWeb 內的結果
+  const projFiles = [];
+  const projSummary = await ss.search(
+    { roots: [projA], query: 'InvoiceToken' },
+    (b) => projFiles.push(...b),
+    { cancelled: false }
+  );
+  assert.equal(projSummary.fileCount, 1);
+  assert.deepStrictEqual(projFiles.map((f) => f.rel), ['Default.aspx']);
+});

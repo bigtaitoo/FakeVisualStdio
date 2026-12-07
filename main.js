@@ -23,7 +23,7 @@ const { FileWatcher } = require('./src/main/fileWatcher');
 const workspaceSettings = require('./src/main/workspaceSettings');
 
 const APP_NAME = 'FakeVisualStudio';
-/** 顯示用的版本號碼（package.json 的 3.0.0 → 3.0） */
+/** 顯示用的版本號碼（package.json 的 3.1.0 → 3.1） */
 const APP_VERSION = app.getVersion().replace(/\.0$/, '');
 const APP_ROOT = __dirname;
 const isMac = process.platform === 'darwin';
@@ -743,12 +743,14 @@ function registerIpc() {
 
   // ---- 跨檔搜尋 / 取代 / 檔案清單
   ipcMain.handle('search:start', async (e, req) => {
-    if (!files.isAllowed(req.root)) throw new Error('不允許搜尋此資料夾');
+    const roots = searchService.normalizeRoots(req);
+    if (!roots.length) throw new Error('沒有可搜尋的資料夾');
+    if (roots.some((r) => !files.isAllowed(r))) throw new Error('不允許搜尋此資料夾');
     const prev = searchTokens.get(e.sender.id);
     if (prev) prev.cancelled = true;
     const token = { cancelled: false };
     searchTokens.set(e.sender.id, token);
-    const summary = await searchService.search(req, (batch) => {
+    const summary = await searchService.search({ ...req, roots }, (batch) => {
       if (!token.cancelled && !e.sender.isDestroyed()) e.sender.send('search:batch', { id: req.id, files: batch });
     }, token);
     return { id: req.id, ...summary };

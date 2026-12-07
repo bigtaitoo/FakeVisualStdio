@@ -1,6 +1,6 @@
 {
   "name": "fake-visual-studio",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "FakeVisualStudio - 以 Node.js/Electron 撰寫的程式與專案編輯器（VB.NET、C#、Java、Node.js、JavaScript、PHP）",
   "main": "main.js",
   "private": true,

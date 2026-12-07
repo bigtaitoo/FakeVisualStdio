@@ -457,6 +457,41 @@ export function createExplorerActions(ctx) {
 
   const SEP = { type: 'separator' };
 
+  /** 收集節點對應的搜尋根目錄（方案會包含外部專案資料夾；方案資料夾會收集旗下所有專案） */
+  function collectScopeRoots(node) {
+    const out = [];
+    const seen = new Set();
+    const push = (p) => {
+      if (!p || typeof p !== 'string') return;
+      const k = p.toLowerCase();
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push(p);
+    };
+    const walkProjects = (n) => {
+      if (!n) return;
+      if (n.t === 'project' && !n.missing && n.dir) push(n.dir);
+      for (const c of n.children || []) if (c.t === 'project' || c.t === 'sfolder') walkProjects(c);
+    };
+    if (!node) return out;
+    if (node.t === 'solution') {
+      push(node.dir);
+      for (const d of node.projectDirs || []) push(d);
+      walkProjects(node);
+    } else if (node.t === 'workspace') {
+      const st = ctx.getState();
+      push(node.dir || (st.folder && st.folder.path));
+      walkProjects(node);
+    } else if (node.t === 'sfolder') {
+      walkProjects(node);
+    } else if (node.t === 'project') {
+      push(node.dir);
+    } else if (node.path) {
+      push(node.path);
+    }
+    return out;
+  }
+
   /** 方案總管節點的選單 */
   async function solutionMenu(node) {
     const proj = projectOfNode(node);
@@ -468,22 +503,34 @@ export function createExplorerActions(ctx) {
       act[id] = fn;
       return { id, label, ...opts };
     };
+    const pushSearch = (targetLabel, scope) => {
+      if (!ctx.searchInScope || !scope || !scope.roots.length) return;
+      if (items.length && items[items.length - 1] !== SEP) items.push(SEP);
+      items.push(
+        add(`在${targetLabel}中尋找…`, () => ctx.searchInScope(scope, 'find')),
+        add(`在${targetLabel}中取代…`, () => ctx.searchInScope(scope, 'replace'))
+      );
+    };
     const msb = isMsbuild(proj);
     const old = msb && !proj.sdk;
     const pathItems = (p) => [add(REVEAL_LABEL, () => fvs.reveal(p)), add('複製完整路徑', () => fvs.copyText(p))];
 
     switch (node.t) {
       case 'solution':
-      case 'workspace':
+      case 'workspace': {
         if (sol) {
           items.push(add('建置方案', () => ctx.build(node, 'build')), add('重建方案', () => ctx.build(node, 'rebuild')), add('清除方案', () => ctx.build(node, 'clean')), SEP);
           items.push({
             label: '加入',
             submenu: [add('新增專案…', () => newProject(null, null, node)), add('現有專案…', () => addExistingProject(null, null, node)), SEP, add('新增方案資料夾', () => newSolutionFolder(null, node))],
           });
+          pushSearch('方案', { kind: 'solution', label: `方案：${node.name}`, roots: collectScopeRoots(node) });
           items.push(SEP, add('編輯方案檔', () => ctx.openFile(node.path, { preview: false })));
         } else if (node.t === 'workspace') {
           items.push(add('新增 .NET 專案…', () => newProject(null, null, node)));
+          pushSearch('工作區', { kind: 'workspace', label: `工作區：${node.name}`, roots: collectScopeRoots(node) });
+        } else {
+          pushSearch('方案', { kind: 'solution', label: `方案：${node.name}`, roots: collectScopeRoots(node) });
         }
         if (node.t === 'solution') {
           if (ctx.addSolution) items.push(SEP, add('多開其他方案…', () => ctx.addSolution()));
@@ -491,13 +538,16 @@ export function createExplorerActions(ctx) {
         }
         items.push(SEP, ...pathItems(node.path || node.dir));
         break;
-      case 'sfolder':
+      }
+      case 'sfolder': {
         items.push({
           label: '加入',
           submenu: [add('新增專案…', () => newProject(node.guid, node.name, node)), add('現有專案…', () => addExistingProject(node.guid, node.name, node)), SEP, add('新增方案資料夾', () => newSolutionFolder(node.guid, node))],
         });
+        pushSearch('方案資料夾', { kind: 'sfolder', label: `方案資料夾：${node.name}`, roots: collectScopeRoots(node) });
         items.push(SEP, add('從方案移除', () => removeFromSolution(node)));
         break;
+      }
       case 'project': {
         if (!proj) break;
         const addSub = [
@@ -521,6 +571,7 @@ export function createExplorerActions(ctx) {
         } else if (!proj.website && ['npm', 'composer', 'maven', 'gradle'].includes(proj.kind)) {
           items.push(add('加入套件…', () => addPackage(proj)));
         }
+        pushSearch('專案', { kind: 'project', label: `專案：${proj.name}`, roots: collectScopeRoots(proj) });
         // 建置與執行（網站專案沒有專案檔建置目標，略過建置與編輯專案檔）
         if (!proj.website) {
           items.push(SEP, add('建置', () => ctx.build(proj, 'build')));
@@ -549,6 +600,7 @@ export function createExplorerActions(ctx) {
         ];
         if (node.t === 'srcroot' && !node.resource) addSub.push(SEP, add('新增套件…', () => newJavaPackage(node.path)));
         items.push({ label: '加入', submenu: addSub });
+        pushSearch('此資料夾', { kind: 'folder', label: `資料夾：${node.name}`, roots: [node.path] });
         if (node.t === 'folder' && !node.shallow) {
           items.push(SEP, add('剪下', () => cut([node.path])));
           if (clipboard) items.push(add('貼上', () => paste(node.path)));
@@ -561,6 +613,7 @@ export function createExplorerActions(ctx) {
       }
       case 'package': {
         items.push(add('新增 Java 類別…', () => newItem(node.path, proj)), add('新增子套件…', () => newJavaPackage(node.parent.path, node.name.startsWith('（') ? '' : node.name)));
+        pushSearch('此套件', { kind: 'folder', label: `套件：${node.name}`, roots: [node.path] });
         if (!node.name.startsWith('（')) items.push(SEP, add('重新命名套件…', () => renamePackage(node, proj)));
         if (clipboard) items.push(add('貼上', () => paste(node.path)));
         items.push(SEP, ...pathItems(node.path));
@@ -624,6 +677,14 @@ export function createExplorerActions(ctx) {
       return { id, label, ...opts };
     };
     items.push(add('新增檔案…', () => newItem(dir, projNode)), add('新增資料夾', () => newFolder(dir, projNode)));
+    if (isDir && ctx.searchInScope) {
+      const scope = { kind: 'folder', label: `資料夾：${basename(dir)}`, roots: [dir] };
+      items.push(
+        SEP,
+        add('在此資料夾中尋找…', () => ctx.searchInScope(scope, 'find')),
+        add('在此資料夾中取代…', () => ctx.searchInScope(scope, 'replace'))
+      );
+    }
     if (p) {
       if (/\.(sln|slnx)$/i.test(p)) items.unshift(add('以方案開啟', () => ctx.openSolution(p)), SEP);
       items.push(SEP, add('剪下', () => cut([p])));

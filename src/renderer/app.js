@@ -267,6 +267,7 @@ async function setSolution(r, { append = false } = {}) {
   }
   state.solutions = [{ folder: r.folder, solution: r.solution }];
   state.project = r.solution;
+  if (searchView) searchView.setScope(null);
   slnTree.setData([r.solution], false);
   syncStartupProjects();
   slnTree.render();
@@ -282,6 +283,26 @@ function solutionDirs(sol) {
   if (sol.dir) dirs.push(sol.dir);
   for (const d of sol.projectDirs || []) if (d) dirs.push(d);
   return dirs;
+}
+
+function defaultSearchRoots() {
+  const out = [];
+  const seen = new Set();
+  const push = (d) => {
+    if (!d) return;
+    const k = d.toLowerCase();
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push(d);
+  };
+  if (state.solutions.length) {
+    for (const entry of state.solutions) {
+      for (const d of solutionDirs(entry.solution)) push(d);
+    }
+  } else if (state.folder) {
+    push(state.folder.path);
+  }
+  return out;
 }
 
 function pathInDirs(p, dirs) {
@@ -320,6 +341,7 @@ async function closeSolution(solNode = null) {
   }
 
   state.solutions = remaining;
+  if (searchView) searchView.setScope(null);
   if (state.solutions.length > 0) {
     state.project = state.solutions[0].solution;
     slnTree.setData(state.solutions.map((s) => s.solution), true);
@@ -376,6 +398,7 @@ function handleCloseSolutionButton(anchorEl) {
 async function setFolder(folder) {
   state.solutions = [];
   state.project = null;
+  if (searchView) searchView.setScope(null);
   updateConfigStatus();
   slnTree.clear();
   await setFolderBase(folder);
@@ -2607,6 +2630,7 @@ async function main() {
   });
   searchView = new SearchView({
     getRoot: () => state.folder,
+    getDefaultRoots: () => defaultSearchRoots(),
     getTabs: () => state.tabs,
     findTab: (p) => state.tabs.find((t) => samePath(t.path, p)),
     openAt,
@@ -2704,6 +2728,12 @@ async function main() {
       return !!st && st.path === node.path;
     },
     runScript: (node) => runScript(node),
+    searchInScope: (scope, mode = 'find') => {
+      showView('search');
+      const sel = editor && editor.getModel() ? editor.getSelection() : null;
+      const seed = sel && !sel.isEmpty() && sel.startLineNumber === sel.endLineNumber ? editor.getModel().getValueInRange(sel) : '';
+      searchView.focus(mode, seed, scope);
+    },
   });
   tree = new FileTree($('tree'), {
     onOpenFile: (p, o) => openFile(p, o),
