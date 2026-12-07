@@ -22,6 +22,7 @@ import { BookmarkManager } from './bookmarks.js';
 import { SessionManager } from './sessionManager.js';
 import { SplitEditorController } from './splitEditor.js';
 import { ToolbarController } from './toolbar.js';
+import { WebDesignerController } from './webDesigner.js';
 import { cleanupText } from '../shared/codeCleanup.mjs';
 
 const fvs = window.fvs;
@@ -75,6 +76,7 @@ let bookmarks;
 let sessionMgr;
 let splitCtrl;
 let toolbarCtrl;
+let webDesigner;
 let globalSettings = {};
 let workspaceOverrides = {};
 
@@ -104,6 +106,7 @@ function wireCodeEditor(ed) {
     if (ed !== editor) return;
     if (outline) outline.highlight(e.position.lineNumber);
     if (navbar) navbar.updateCursor(e.position.lineNumber);
+    if (webDesigner && ed === mainEditor) webDesigner.highlightLine(e.position.lineNumber);
   });
   attachVbAutoEnd(ed);
   // 點左側的變更標記：還原或檢視變更
@@ -715,6 +718,7 @@ function wireModel(tab) {
     if (tab.preview) tab.preview = false;
     refreshDirty(tab);
     if (tab === state.active) outline.setTab(tab);
+    if (webDesigner) webDesigner.scheduleRender(tab);
     scheduleAutoSave(tab);
   });
   model.onDidChangeLanguage(() => {
@@ -1391,6 +1395,7 @@ function activate(tab) {
     navbar.setTab(tab, proj ? proj.name : '其他檔案', tab?.symbols || []);
     if (tab && !tab.diff && editor.getPosition()) navbar.updateCursor(editor.getPosition().lineNumber);
   }
+  if (webDesigner) webDesigner.setTab(tab);
   renderTabs();
   updateStatus();
   scheduleSaveSession();
@@ -1592,6 +1597,7 @@ function renderTabs() {
 // ---------------------------------------------------------------- 分割編輯器、工作階段與工具列（委派至獨立模組）
 
 function openInSplit(tab) {
+  if (webDesigner && webDesigner.isActiveVisual()) webDesigner.setMode('source');
   if (splitCtrl) splitCtrl.open(tab);
 }
 
@@ -2458,6 +2464,9 @@ async function onMenu({ cmd, arg }) {
     }
     case 'toggleSplit':
       return toggleSplit();
+    case 'webDesigner':
+      if (!webDesigner || !webDesigner.tab) return setMessage('目前開啟的檔案不是 HTML / ASPX 網頁檔');
+      return webDesigner.setMode(arg);
     case 'codeCleanup':
       return runCodeCleanup(state.active);
     case 'bookmark':
@@ -2786,6 +2795,37 @@ async function main() {
     renderTabs: () => renderTabs(),
     setTabs: (list) => (state.tabs = list),
     samePath,
+  });
+  webDesigner = new WebDesignerController({
+    $,
+    getSiteRoot: (filePath) => {
+      const proj = projectForFile(filePath);
+      return (proj && proj.dir) || (state.folder && state.folder.path) || null;
+    },
+    jumpToSource: (line, col) => {
+      if (!state.active || state.active.diff) return;
+      const pos = { lineNumber: line, column: col || 1 };
+      mainEditor.setPosition(pos);
+      mainEditor.revealPositionInCenter(pos);
+      if (webDesigner && webDesigner.mode !== 'design') mainEditor.focus();
+    },
+    applySourceEdit: (startOffset, endOffset, replacement) => {
+      const tab = state.active;
+      if (!tab || tab.diff || tab.readOnly) return false;
+      const model = tab.model;
+      const startPos = model.getPositionAt(startOffset);
+      const endPos = model.getPositionAt(endOffset);
+      const range = new monaco.Range(startPos.lineNumber, startPos.column, endPos.lineNumber, endPos.column);
+      model.pushEditOperations([], [{ range, text: replacement }], () => null);
+      return true;
+    },
+    beforeOpenVisual: () => {
+      if (splitCtrl && splitCtrl.tab) closeSplit();
+    },
+    onLayoutChange: () => {
+      if (mainEditor) mainEditor.layout();
+    },
+    setMessage: (m) => setMessage(m),
   });
   toolbarCtrl = new ToolbarController($, {
     save: () => saveTab(state.active),

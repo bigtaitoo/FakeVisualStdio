@@ -1222,3 +1222,294 @@ body.debugging #statusbar { background: #cc6633; }
 .theme-light .options-modal {
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.2);
 }
+
+/* ======================================================== WebUI 設計器（階段 1） */
+#web-designer-splitter {
+  width: 4px;
+  cursor: col-resize;
+  background: transparent;
+  border-left: 1px solid var(--border);
+  flex-shrink: 0;
+}
+#web-designer-splitter:hover,
+#web-designer-splitter.dragging { background: var(--accent); }
+
+#web-designer-pane {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.wd-bar {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--sidebar-fg);
+  background: var(--tab-bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.wd-bar .spacer { flex: 1; }
+.wd-badge {
+  font-weight: 600;
+  color: var(--tab-active-fg);
+  white-space: nowrap;
+}
+.wd-selected {
+  color: var(--muted);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+}
+.wd-selected.has-target {
+  color: var(--accent);
+  cursor: pointer;
+}
+.wd-selected.has-target:hover { text-decoration: underline; }
+.wd-select {
+  height: 21px;
+  background: var(--input-bg);
+  color: var(--tab-active-fg);
+  border: 1px solid var(--input-border);
+  border-radius: 2px;
+  font: inherit;
+  font-size: 11.5px;
+  padding: 0 4px;
+  outline: none;
+}
+.wd-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  background: #d8d8dc;
+  overflow: auto;
+}
+.theme-dark .wd-stage { background: #2b2b2f; }
+#web-designer-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #ffffff;
+  display: block;
+}
+#web-designer-frame.wd-framed {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.wd-hover-tip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(30, 30, 30, 0.88);
+  color: #ffffff;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  pointer-events: none;
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.wd-mode-bar {
+  height: 25px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 8px;
+  background: var(--tab-bg);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.wd-mode-btn {
+  background: transparent;
+  border: none;
+  border-top: 2px solid transparent;
+  color: var(--tab-fg);
+  padding: 0 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.wd-mode-btn:hover { color: var(--tab-active-fg); background: var(--hover-bg); }
+.wd-mode-btn.active {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  border-top-color: var(--accent);
+  font-weight: 600;
+}
+.wd-mode-hint {
+  margin-left: auto;
+  align-self: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.theme-light .wd-bar,
+.theme-light .wd-mode-bar {
+  background: #ececec;
+  border-color: #d4d4d4;
+}
+
+/* ---------- WebUI 右側屬性面板（階段 2） ---------- */
+.wd-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.wd-props {
+  width: 248px;
+  min-width: 210px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  border-left: 1px solid var(--border);
+  overflow: hidden;
+}
+.wd-props-head {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tab-active-fg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.wd-props-tag {
+  margin-left: auto;
+  font-weight: 400;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 145px;
+}
+.wd-props-body {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wd-props-empty {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 8px 2px;
+}
+.wd-prop-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wd-prop-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--header-fg);
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+}
+.wd-prop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.wd-prop-row.two-col {
+  flex-direction: row;
+  gap: 6px;
+}
+.wd-prop-row.two-col > .wd-prop-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.wd-prop-row label {
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.wd-prop-row input[type='text'],
+.wd-prop-row select,
+.wd-prop-row textarea {
+  width: 100%;
+  background: var(--input-bg);
+  color: var(--tab-active-fg);
+  border: 1px solid var(--input-border);
+  border-radius: 2px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  user-select: text;
+}
+.wd-prop-row textarea {
+  resize: vertical;
+  min-height: 44px;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 11.5px;
+}
+.wd-prop-row input:focus,
+.wd-prop-row select:focus,
+.wd-prop-row textarea:focus {
+  border-color: var(--accent);
+}
+.wd-prop-color-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.wd-prop-color-wrap input[type='color'] {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--input-border);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.wd-prop-color-wrap input[type='text'] { flex: 1; min-width: 0; }
+.wd-prop-note {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.wd-prop-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+.wd-prop-actions button {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--sidebar-fg);
+  border-radius: 2px;
+  padding: 4px 6px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.wd-prop-actions button:hover {
+  background: var(--hover-bg);
+  border-color: var(--accent);
+}

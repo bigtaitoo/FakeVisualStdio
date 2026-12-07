@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; worker-src 'self' blob:;" />
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https: http:; font-src 'self' data: https: http:; img-src 'self' data: blob: https: http:; frame-src 'self'; worker-src 'self' blob:;" />
   <title>FakeVisualStudio</title>
   <link rel="stylesheet" href="../../dist/renderer/app.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -206,6 +206,40 @@
             </div>
             <div id="split-editor"></div>
           </div>
+          <div id="web-designer-splitter" class="hidden"></div>
+          <div id="web-designer-pane" class="hidden">
+            <div class="wd-bar">
+              <i class="codicon codicon-browser"></i>
+              <span id="wd-badge" class="wd-badge">WebUI 設計</span>
+              <span id="wd-selected" class="wd-selected" title="點擊跳轉對應原始碼行號">點擊預覽元件可檢視並編輯屬性</span>
+              <span class="spacer"></span>
+              <select id="wd-viewport" class="wd-select" title="預覽視口寬度">
+                <option value="auto">自動寬度</option>
+                <option value="1280">桌機 1280px</option>
+                <option value="768">平板 768px</option>
+                <option value="390">手機 390px</option>
+              </select>
+              <button class="icon-btn toggle-btn" id="wd-outlines" title="顯示元素設計邊框"><i class="codicon codicon-layout"></i></button>
+              <button class="icon-btn toggle-btn on" id="wd-toggle-props" title="顯示 / 隱藏右側屬性面板"><i class="codicon codicon-symbol-property"></i></button>
+              <button class="icon-btn" id="wd-refresh" title="重新整理預覽"><i class="codicon codicon-refresh"></i></button>
+            </div>
+            <div class="wd-workspace">
+              <div class="wd-stage">
+                <iframe id="web-designer-frame" sandbox="allow-same-origin" title="WebUI 設計預覽"></iframe>
+                <div id="wd-hover-tip" class="wd-hover-tip hidden"></div>
+              </div>
+              <aside id="wd-props" class="wd-props">
+                <div class="wd-props-head">
+                  <i class="codicon codicon-symbol-property"></i>
+                  <span>屬性</span>
+                  <span id="wd-props-tag" class="wd-props-tag">未選取</span>
+                </div>
+                <div id="wd-props-body" class="wd-props-body">
+                  <div class="wd-props-empty">點擊左側畫布任一元件，即可修改 ID、Text、CssClass 與寬高樣式並精準回寫原始碼。</div>
+                </div>
+              </aside>
+            </div>
+          </div>
         </div>
         <div id="diff-host" class="hidden">
           <div class="diff-bar">
@@ -232,6 +266,12 @@
           <h2>最近開啟</h2>
           <ul id="recent-list" class="recent-list"></ul>
         </div>
+      </div>
+      <div id="web-mode-bar" class="wd-mode-bar hidden">
+        <button class="wd-mode-btn" data-mode="design" title="僅顯示所見即得設計預覽"><i class="codicon codicon-browser"></i> 設計</button>
+        <button class="wd-mode-btn" data-mode="split" title="左側原始碼、右側即時設計預覽"><i class="codicon codicon-split-horizontal"></i> 分割</button>
+        <button class="wd-mode-btn active" data-mode="source" title="僅顯示原始碼"><i class="codicon codicon-code"></i> 原始碼</button>
+        <span class="wd-mode-hint">支援 HTML / ASPX 即時預覽與點擊定位</span>
       </div>
       <div id="panel-splitter" class="hidden"></div>
       <section id="panel" class="hidden">

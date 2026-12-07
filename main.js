@@ -451,6 +451,14 @@ function buildMenu() {
         { label: '標準工具列', click: () => sendMenu('toggleToolbar') },
         { label: '編輯器導覽列', click: () => sendMenu('toggleNavbar') },
         { label: '向右分割編輯器', accelerator: 'CmdOrCtrl+\\', click: () => sendMenu('toggleSplit') },
+        {
+          label: 'WebUI 設計器檢視',
+          submenu: [
+            { label: '設計', click: () => sendMenu('webDesigner', 'design') },
+            { label: '分割（原始碼＋設計）', click: () => sendMenu('webDesigner', 'split') },
+            { label: '原始碼', click: () => sendMenu('webDesigner', 'source') },
+          ],
+        },
         { label: '自動換行', accelerator: 'Alt+Z', click: () => sendMenu('toggleWordWrap') },
         { type: 'separator' },
         { label: '放大字型', accelerator: 'CmdOrCtrl+=', click: () => sendMenu('fontSize', 1) },
@@ -956,9 +964,21 @@ app.whenReady().then(() => {
     iconPath: ICON_PNG,
   });
 
-  // app://fvs/<相對路徑> → 程式目錄下的檔案（只允許程式目錄內）
+  // app://fvs/<相對路徑> → 程式目錄下的檔案；app://fvs/__ws__/<工作區絕對路徑> → 專案資源（供 WebUI 設計預覽載入 CSS/圖片）
   protocol.handle('app', (req) => {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/__ws__/')) {
+      const raw = url.pathname.slice('/__ws__/'.length);
+      const decoded = raw.split('/').map((seg) => decodeURIComponent(seg)).join('/');
+      const fsPath = /^[A-Za-z]:\//.test(decoded) ? path.normalize(decoded) : path.normalize('/' + decoded);
+      if (!files.isAllowed(fsPath)) {
+        return new Response('Forbidden', { status: 403 });
+      }
+      if (!fs.existsSync(fsPath) || fs.statSync(fsPath).isDirectory()) {
+        return new Response('Not Found', { status: 404 });
+      }
+      return net.fetch(pathToFileURL(fsPath).toString());
+    }
     const rel = decodeURIComponent(url.pathname);
     const file = path.normalize(path.join(APP_ROOT, rel));
     if (!file.startsWith(APP_ROOT + path.sep)) {
