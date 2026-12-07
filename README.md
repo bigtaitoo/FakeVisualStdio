@@ -1,10 +1,10 @@
 # FakeVisualStudio
 
-以 Node.js（Electron）撰寫的程式與專案編輯器，目標是編輯 Visual Studio 專案（不含所見即所得設計工具）。
+以 Node.js（Electron）撰寫的程式與專案編輯器，目標是編輯 Visual Studio 專案（內建 HTML / ASP.NET WebUI 所見即得設計器）。
 
 支援語言：VB.NET、C#、Java、Node.js、JavaScript、PHP
 
-## 目前版本：2.1（支援 Visual Studio 經典操作體驗、多方案／多視窗、暗色與亮色模式）
+## 目前版本：3.0（支援 WebUI 所見即得設計器與屬性面板、Visual Studio 經典操作體驗、多方案／多視窗、暗色與亮色模式）
 
 ### 第 1 階段：基礎編輯器
 
@@ -60,8 +60,8 @@ node build.mjs --watch # 修改前端程式時自動重新打包（搭配選單�
 
 | 平台 | 指令 | 產生的檔案 |
 |---|---|---|
-| Windows | `npm run build:win` | 在 Windows 上：`FakeVisualStudio-2.1.0-Setup.exe`（安裝程式）、`-Portable.exe`（免安裝單一檔）、`-win-x64.zip`<br>在 Mac 上：`-Portable.exe` 與 `-win-x64.zip`（安裝程式需要在 Windows 上打包） |
-| macOS | `npm run build:mac`（只能在 Mac 上） | `FakeVisualStudio-2.1.0-mac-arm64.dmg`、`.zip`（目前這台 Mac 的架構） |
+| Windows | `npm run build:win` | 在 Windows 上：`FakeVisualStudio-3.0.0-Setup.exe`（安裝程式）、`-Portable.exe`（免安裝單一檔）、`-win-x64.zip`<br>在 Mac 上：`-Portable.exe` 與 `-win-x64.zip`（安裝程式需要在 Windows 上打包） |
+| macOS | `npm run build:mac`（只能在 Mac 上） | `FakeVisualStudio-3.0.0-mac-arm64.dmg`、`.zip`（目前這台 Mac 的架構） |
 | macOS（Apple Silicon＋Intel） | `npm run build:mac-all` | arm64 與 x64 各一份 |
 
 `npm run build` 只打包前端（開發用），不會產生執行檔。

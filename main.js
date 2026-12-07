@@ -23,7 +23,7 @@ const { FileWatcher } = require('./src/main/fileWatcher');
 const workspaceSettings = require('./src/main/workspaceSettings');
 
 const APP_NAME = 'FakeVisualStudio';
-/** 顯示用的版本號碼（package.json 的 2.1.0 → 2.1） */
+/** 顯示用的版本號碼（package.json 的 3.0.0 → 3.0） */
 const APP_VERSION = app.getVersion().replace(/\.0$/, '');
 const APP_ROOT = __dirname;
 const isMac = process.platform === 'darwin';
